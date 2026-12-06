@@ -452,6 +452,93 @@ int findNearestIdx()
 
 }
 
+struct Reservation
+{
+    int start = 0;
+    int end = 0;
+
+    Reservation() {}
+
+    Reservation(int st, int ed)
+    {
+        start = st;
+        end = ed;
+    }
+};
+
+int MeetingRooms2()
+{
+    int intervals[6][2] =
+    {
+        { 1, 4 },
+        { 5, 8 },
+        { 6, 9 },
+        { 2, 5 },
+        { 3, 7 },
+        { 8, 10 }
+    };
+
+    for (int i = 1; i < 6; i++)
+    {
+        for (int j = i; j > 1; j--)
+        {
+            if (intervals[j][1] > intervals[j - 1][1])
+            {
+                break;
+            }
+
+            int temp[2] = {};
+            temp[0] = intervals[j][0];
+            temp[1] = intervals[j][1];
+
+            intervals[j][0] = intervals[j - 1][0];
+            intervals[j][1] = intervals[j - 1][1];
+            intervals[j - 1][0] = temp[0];
+            intervals[j - 1][1] = temp[1];
+        }
+    }
+
+    int n = 0;
+    Reservation reservs[256] = {};
+
+    reservs[n++] = Reservation(intervals[0][0], intervals[0][1]);
+
+    for (int i = 1; i < 6; i++)
+    {
+        bool in = false;
+        for (int j = 0; j < n; j++)
+        {
+            if (reservs[j].end <= intervals[i][0])
+            {
+                reservs[j].end = intervals[i][1];
+                in = true;
+                break;
+            }
+        }
+        if (in == false)
+        {
+            reservs[n++] = Reservation(intervals[i][0], intervals[i][1]);
+        }
+
+        for (int y = 1; y < n; y++)
+        {
+            for (int x = y; x > 0; x--)
+            {
+                if (reservs[x - 1].end <= reservs[x].end)
+                {
+                    break;
+                }
+                Reservation temp(reservs[x].start, reservs[x].end);
+                reservs[x] = reservs[x - 1];
+                reservs[x - 1] = temp;
+            }
+        }
+    }
+
+    std::cout << n << "\n";
+    return 0;
+}
+
 int matrix[5][5] =
 {
     { 1,   4,  7,  11, 15 },
@@ -461,9 +548,43 @@ int matrix[5][5] =
     { 18, 21,  23, 26, 30 }
 };
 
-int main()
+bool search(int y, int target)
 {
+    int l = 0;
+    int r = 4;
 
-    return 0;
+    while (l <= r)
+    {
+        int mid = (l + r) / 2;
+        if (matrix[y][mid] == target)
+        {
+            return true;
+        }
+        else if (matrix[y][mid] < target)
+        {
+            l = mid + 1;
+        }
+        else
+        {
+            r = mid - 1;
+        }
+    }
+
+    return false;
 }
 
+int main()
+{
+    int target = 0;
+    std::cin >> target;
+    bool found = false;
+    for (int y = 0; y < 5; y++)
+    {
+        found = search(y, target);
+        if (found)
+            break;
+    }
+
+    std::cout << found << "\n";
+    return 0;
+}
